@@ -58,6 +58,7 @@ cp .env.example .env
 
 # 5. Initialiser la base de données
 python scripts/init_db.py
+python scripts/verify_db.py
 
 # 6. Entraîner le modèle
 python scripts/retrain.py
@@ -133,16 +134,53 @@ Génère dans `reports/` :
 
 **Windows** — créer une tâche planifiée pointant vers `cron/retrain_cron.ps1`.
 
-## Base de données
+## Base de données MySQL
 
-Table `tweets` :
+### Installation MySQL (Windows)
 
-| Colonne | Type | Description |
-|---------|------|-------------|
-| id | INT | Clé primaire auto-incrémentée |
-| text | TEXT | Contenu du tweet |
-| positive | TINYINT(1) | 1 si positif, 0 sinon |
-| negative | TINYINT(1) | 1 si négatif, 0 sinon |
+1. Télécharger MySQL Installer : https://dev.mysql.com/downloads/installer/
+2. Installer **MySQL Server** (garder le port `3306` par défaut)
+3. Définir un mot de passe pour l'utilisateur `root`
+4. Lancer le service MySQL (il démarre automatiquement après l'installation)
+
+Alternative plus simple : **XAMPP** — démarrer le module MySQL depuis le panneau de contrôle.
+
+### Configuration du projet
+
+```bash
+copy .env.example .env
+```
+
+Éditer `.env` et renseigner votre mot de passe MySQL :
+
+```
+MYSQL_PASSWORD=votre_mot_de_passe
+```
+
+### Initialiser la base
+
+```bash
+python scripts/init_db.py
+```
+
+Ce script crée la base `socialmetrics`, la table `tweets`, et insère 25 tweets annotés.
+
+### Vérifier que tout fonctionne
+
+```bash
+python scripts/verify_db.py
+```
+
+Si tout est OK, vous verrez le nombre de tweets en base. Le membre 2 peut ensuite lancer le ML.
+
+### Structure de la table `tweets`
+
+- `id` — identifiant unique (auto-incrément)
+- `text` — contenu du tweet
+- `positive` — 1 si positif, 0 sinon
+- `negative` — 1 si négatif, 0 sinon
+
+Les tweets sont définis dans `data/seed_tweets.py`. Pour en ajouter, modifier ce fichier puis relancer `init_db.py` sur une base vide, ou utiliser `insert_tweet()` depuis `app/database/db.py`.
 
 ## Équipe
 

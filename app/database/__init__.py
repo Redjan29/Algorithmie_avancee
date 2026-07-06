@@ -1,3 +1,15 @@
-from app.database.db import get_connection, fetch_annotated_tweets
+from app.database.db import (
+    count_tweets,
+    fetch_annotated_tweets,
+    get_connection,
+    insert_tweet,
+    test_connection,
+)
 
-__all__ = ["get_connection", "fetch_annotated_tweets"]
+__all__ = [
+    "count_tweets",
+    "fetch_annotated_tweets",
+    "get_connection",
+    "insert_tweet",
+    "test_connection",
+]

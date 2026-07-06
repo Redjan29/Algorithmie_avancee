@@ -1,0 +1,149 @@
+# SocialMetrics AI — API d'Analyse de Sentiments
+
+API Flask pour analyser le sentiment de tweets, avec modèle de régression logistique et réentraînement automatisé.
+
+## Structure du projet
+
+```
+.
+├── app/
+│   ├── __init__.py          # Factory Flask
+│   ├── config.py            # Configuration (variables d'environnement)
+│   ├── routes/
+│   │   └── sentiment.py     # Endpoint POST /analyze
+│   ├── models/
+│   │   └── ml_model.py      # Pipeline TF-IDF + LogisticRegression
+│   └── database/
+│       └── db.py            # Connexion MySQL
+├── scripts/
+│   ├── init_db.py           # Création BDD + table tweets
+│   └── retrain.py           # Réentraînement + matrices de confusion
+├── cron/
+│   ├── retrain_cron.sh      # Cron Linux/macOS
+│   └── retrain_cron.ps1     # Tâche planifiée Windows
+├── models/                  # Modèles entraînés (.joblib, ignorés par git)
+├── reports/                 # Matrices de confusion + métriques
+├── run.py                   # Lancement de l'API
+├── requirements.txt
+└── .env.example
+```
+
+## Installation
+
+### Prérequis
+
+- Python 3.10+
+- MySQL 8+
+
+### Étapes
+
+```bash
+# 1. Cloner le repo
+git clone <url-du-repo>
+cd <nom-du-repo>
+
+# 2. Environnement virtuel
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux/macOS
+source .venv/bin/activate
+
+# 3. Dépendances
+pip install -r requirements.txt
+
+# 4. Configuration
+cp .env.example .env
+# Éditer .env avec vos identifiants MySQL
+
+# 5. Initialiser la base de données
+python scripts/init_db.py
+
+# 6. Entraîner le modèle
+python scripts/retrain.py
+
+# 7. Lancer l'API
+python run.py
+```
+
+L'API est disponible sur `http://localhost:5000`.
+
+## Utilisation de l'API
+
+### Health check
+
+```bash
+curl http://localhost:5000/health
+```
+
+### Analyse de sentiments
+
+**Endpoint :** `POST /analyze`
+
+**Corps de la requête :**
+
+```json
+{
+  "tweets": [
+    "J'adore ce produit !",
+    "Service horrible, je suis déçu."
+  ]
+}
+```
+
+**Réponse (200) :**
+
+```json
+{
+  "J'adore ce produit !": 0.82,
+  "Service horrible, je suis déçu.": -0.65
+}
+```
+
+Les scores sont entre **-1** (très négatif) et **+1** (très positif).
+
+### Codes d'erreur
+
+| Code | Cas |
+|------|-----|
+| 400 | JSON invalide, champ manquant, liste vide, mauvais format |
+| 503 | Modèle non entraîné |
+| 500 | Erreur interne |
+
+## Réentraînement
+
+### Manuel
+
+```bash
+python scripts/retrain.py
+```
+
+Génère dans `reports/` :
+- `confusion_matrix_positive.png`
+- `confusion_matrix_negative.png`
+- `metrics_summary.txt`
+
+### Automatique (hebdomadaire)
+
+**Linux/macOS** — ajouter au crontab :
+
+```cron
+0 3 * * 1 /chemin/vers/projet/cron/retrain_cron.sh
+```
+
+**Windows** — créer une tâche planifiée pointant vers `cron/retrain_cron.ps1`.
+
+## Base de données
+
+Table `tweets` :
+
+| Colonne | Type | Description |
+|---------|------|-------------|
+| id | INT | Clé primaire auto-incrémentée |
+| text | TEXT | Contenu du tweet |
+| positive | TINYINT(1) | 1 si positif, 0 sinon |
+| negative | TINYINT(1) | 1 si négatif, 0 sinon |
+
+## Équipe
+
+Projet réalisé en groupe de 3 — voir les issues/branches pour la répartition des tâches.

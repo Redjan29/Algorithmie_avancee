@@ -1,0 +1,40 @@
+# Énoncé du projet (local uniquement)
+enonceAlgo.pdf
+
+# Environnement
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Modèle entraîné (généré localement)
+models/*.pkl
+models/*.joblib
+!models/.gitkeep
+
+# Rapports générés
+reports/*.pdf
+reports/*.png
+!reports/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/*.log
+!logs/.gitkeep

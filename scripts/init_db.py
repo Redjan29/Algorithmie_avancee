@@ -14,24 +14,22 @@ import mysql.connector
 from mysql.connector import Error
 
 from app.config import Config
+from data.seed_tweets import SEED_TWEETS
 
-CREATE_DATABASE_SQL = f"CREATE DATABASE IF NOT EXISTS `{Config.MYSQL_DATABASE}`"
+CREATE_DATABASE_SQL = (
+    f"CREATE DATABASE IF NOT EXISTS `{Config.MYSQL_DATABASE}` "
+    "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+)
 CREATE_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS tweets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     text TEXT NOT NULL,
     positive TINYINT(1) NOT NULL DEFAULT 0,
-    negative TINYINT(1) NOT NULL DEFAULT 0
-)
+    negative TINYINT(1) NOT NULL DEFAULT 0,
+    CHECK (positive IN (0, 1)),
+    CHECK (negative IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
-
-SAMPLE_DATA = [
-    ("J'adore ce produit, il est incroyable !", 1, 0),
-    ("Service client décevant, très mauvaise expérience.", 0, 1),
-    ("Une journée normale, rien de spécial.", 0, 0),
-    ("Excellent travail, bravo à toute l'équipe !", 1, 0),
-    ("Je déteste attendre aussi longtemps.", 0, 1),
-]
 
 
 def init_database(seed: bool = True):
@@ -40,6 +38,8 @@ def init_database(seed: bool = True):
         port=Config.MYSQL_PORT,
         user=Config.MYSQL_USER,
         password=Config.MYSQL_PASSWORD,
+        charset="utf8mb4",
+        collation="utf8mb4_unicode_ci",
     )
     cursor = connection.cursor()
 
@@ -54,9 +54,11 @@ def init_database(seed: bool = True):
             if count == 0:
                 cursor.executemany(
                     "INSERT INTO tweets (text, positive, negative) VALUES (%s, %s, %s)",
-                    SAMPLE_DATA,
+                    SEED_TWEETS,
                 )
-                print(f"{len(SAMPLE_DATA)} tweets d'exemple insérés.")
+                print(f"{len(SEED_TWEETS)} tweets d'exemple insérés.")
+            else:
+                print(f"Table déjà peuplée ({count} tweets), aucune insertion.")
 
         connection.commit()
         print(f"Base '{Config.MYSQL_DATABASE}' et table 'tweets' prêtes.")

@@ -112,9 +112,16 @@ def test_api():
     data = r.get_json()
     if not isinstance(data, dict):
         return ko("Reponse pas un objet JSON")
-    if len(data) != 2:
+    results = data.get("results")
+    if not isinstance(results, list):
+        return ko("Champ results absent ou invalide")
+    if len(results) != 2:
         return ko("Nombre de scores incorrect dans la reponse")
-    for tweet, score in data.items():
+    for item in results:
+        if not isinstance(item, dict):
+            return ko("Format de reponse incorrect")
+        tweet = item.get("tweet")
+        score = item.get("score")
         if not isinstance(tweet, str) or not isinstance(score, (int, float)):
             return ko("Format de reponse incorrect")
         if not (-1 <= score <= 1):

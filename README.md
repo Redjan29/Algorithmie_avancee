@@ -123,6 +123,9 @@ Génère dans `reports/` :
 - `confusion_matrix_positive.png`
 - `confusion_matrix_negative.png`
 - `metrics_summary.txt`
+- `rapport_evaluation.pdf`
+
+Le modèle principal pour l'API est sauvegardé dans `models/sentiment_model.joblib`.
 
 ### Automatique (hebdomadaire)
 
@@ -132,7 +135,42 @@ Génère dans `reports/` :
 0 3 * * 1 /chemin/vers/projet/cron/retrain_cron.sh
 ```
 
-**Windows** — créer une tâche planifiée pointant vers `cron/retrain_cron.ps1`.
+**Windows** — créer une tâche planifiée pointant vers `cron/retrain_cron.ps1` (lundi 03h00).
+
+Les logs sont dans `logs/retrain.log`.
+
+## Partie Machine Learning (membre 2)
+
+### Fichiers concernés
+
+| Fichier | Rôle |
+|---------|------|
+| `app/models/ml_model.py` | Pipeline TF-IDF + LogisticRegression |
+| `app/models/evaluation.py` | Métriques et matrices de confusion |
+| `scripts/retrain.py` | Réentraînement complet |
+| `scripts/generer_rapport.py` | Génération du PDF d'évaluation |
+| `cron/` | Scripts pour le réentraînement auto |
+| `reports/` | Livrables (PDF, matrices, métriques) |
+
+### Lancer l'évaluation
+
+```bash
+# 1. S'assurer que la BDD est peuplée
+python scripts/verify_db.py
+
+# 2. Entraîner + générer le rapport
+python scripts/retrain.py
+```
+
+### Métriques calculées
+
+Pour chaque classe (`positive` et `negative`) :
+- **Précision** — parmi les tweets prédits positifs, combien le sont vraiment
+- **Rappel** — parmi les vrais positifs, combien sont détectés
+- **F1-score** — moyenne harmonique précision/rappel
+
+Le rapport PDF (`reports/rapport_evaluation.pdf`) contient l'analyse complète avec recommandations.
+
 
 ## Base de données MySQL
 

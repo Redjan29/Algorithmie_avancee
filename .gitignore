@@ -23,10 +23,10 @@ models/*.pkl
 models/*.joblib
 !models/.gitkeep
 
-# Rapports générés
-reports/*.pdf
-reports/*.png
-!reports/.gitkeep
+# Rapports générés localement (sauf livrables du projet)
+reports/metrics_summary.txt
+!reports/rapport_evaluation.pdf
+!reports/confusion_matrix_*.png
 
 # IDE / OS
 .idea/

@@ -67,6 +67,12 @@ python scripts/retrain.py
 python run.py
 ```
 
+### Vérification complète
+
+```bash
+python scripts/test_complet.py
+```
+
 L'API est disponible sur `http://localhost:5000`.
 
 ## Utilisation de l'API

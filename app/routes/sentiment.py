@@ -12,7 +12,7 @@ def analyze_sentiments():
     Analyse le sentiment d'une liste de tweets.
 
     Body JSON attendu : { "tweets": ["tweet1", "tweet2", ...] }
-    Réponse : { "tweet1": score, "tweet2": score, ... }
+    Réponse : { "results": [{"tweet": "tweet1", "score": 0.42}, ...] }
     Scores entre -1 (très négatif) et 1 (très positif).
     """
     if not request.is_json:
@@ -21,6 +21,9 @@ def analyze_sentiments():
     data = request.get_json(silent=True)
     if data is None:
         return jsonify({"error": "JSON invalide."}), 400
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Le JSON doit être un objet contenant le champ 'tweets'."}), 400
 
     tweets = data.get("tweets")
     if tweets is None:
@@ -35,6 +38,9 @@ def analyze_sentiments():
     if not all(isinstance(tweet, str) for tweet in tweets):
         return jsonify({"error": "Chaque tweet doit être une chaîne de caractères."}), 400
 
+    if not all(tweet.strip() for tweet in tweets):
+        return jsonify({"error": "Les tweets ne peuvent pas être vides."}), 400
+
     try:
         scores = analyzer.predict_scores(tweets)
     except FileNotFoundError:
@@ -44,4 +50,12 @@ def analyze_sentiments():
     except Exception as exc:
         return jsonify({"error": f"Erreur lors de l'analyse : {exc}"}), 500
 
-    return jsonify(scores), 200
+    results = [
+        {
+            "tweet": tweet,
+            "score": float(scores[tweet]),
+        }
+        for tweet in tweets
+    ]
+
+    return jsonify({"results": results}), 200

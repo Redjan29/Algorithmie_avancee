@@ -98,12 +98,28 @@ curl http://localhost:5000/health
 }
 ```
 
+**Exemple curl :**
+
+```bash
+curl -X POST http://localhost:5000/analyze \
+  -H "Content-Type: application/json" \
+  -d "{\"tweets\":[\"J'adore ce produit !\",\"Service horrible, je suis déçu.\"]}"
+```
+
 **Réponse (200) :**
 
 ```json
 {
-  "J'adore ce produit !": 0.82,
-  "Service horrible, je suis déçu.": -0.65
+  "results": [
+    {
+      "tweet": "J'adore ce produit !",
+      "score": 0.82
+    },
+    {
+      "tweet": "Service horrible, je suis déçu.",
+      "score": -0.65
+    }
+  ]
 }
 ```
 
@@ -116,6 +132,14 @@ Les scores sont entre **-1** (très négatif) et **+1** (très positif).
 | 400 | JSON invalide, champ manquant, liste vide, mauvais format |
 | 503 | Modèle non entraîné |
 | 500 | Erreur interne |
+
+**Exemple d'erreur (503) :**
+
+```json
+{
+  "error": "Modèle non entraîné. Exécutez scripts/retrain.py après avoir peuplé la base."
+}
+```
 
 ## Réentraînement
 
@@ -198,7 +222,21 @@ copy .env.example .env
 Éditer `.env` et renseigner votre mot de passe MySQL :
 
 ```
+MYSQL_PORT=3306
 MYSQL_PASSWORD=votre_mot_de_passe
+```
+
+Si la connexion échoue avec `Can't connect to MySQL server on 'localhost:3306'`,
+vérifier le port réel dans le fichier `my.ini` de MySQL ou avec :
+
+```powershell
+netstat -ano | findstr 3306
+```
+
+Mettre ensuite ce port dans `.env` :
+
+```env
+MYSQL_PORT=33061
 ```
 
 ### Initialiser la base
